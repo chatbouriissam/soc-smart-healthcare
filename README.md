@@ -1,0 +1,1 @@
+# SOC - Plateforme Smart Healthcare
