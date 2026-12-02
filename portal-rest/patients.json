@@ -1,0 +1,134 @@
+{
+  "patients": [
+    {
+      "patientId": "P001",
+      "firstName": "Ahmed",
+      "lastName": "Ben Salah",
+      "birthDate": "1958-03-14",
+      "gender": "M",
+      "phone": "+21620123456",
+      "address": "12 Rue de Marseille, Tunis",
+      "cnam": {
+        "insuredId": "10458723",
+        "regime": "CNSS",
+        "coverageRate": 80,
+        "validUntil": "2027-12-31",
+        "active": true
+      },
+      "department": "Cardiologie",
+      "pathology": "Insuffisance cardiaque",
+      "riskLevel": "HIGH",
+      "currentTreatment": [
+        { "drug": "Bisoprolol", "dose": "5 mg", "frequency": "1 fois par jour" },
+        { "drug": "Furosémide", "dose": "40 mg", "frequency": "1 fois par jour" }
+      ]
+    },
+    {
+      "patientId": "P002",
+      "firstName": "Salma",
+      "lastName": "Trabelsi",
+      "birthDate": "1972-09-02",
+      "gender": "F",
+      "phone": "+21698234567",
+      "address": "5 Avenue Habib Bourguiba, Sfax",
+      "cnam": {
+        "insuredId": "10458724",
+        "regime": "CNRPS",
+        "coverageRate": 80,
+        "validUntil": "2027-06-30",
+        "active": true
+      },
+      "department": "Pneumologie",
+      "pathology": "Asthme sévère",
+      "riskLevel": "MEDIUM",
+      "currentTreatment": [
+        { "drug": "Salbutamol", "dose": "100 µg", "frequency": "à la demande" }
+      ]
+    },
+    {
+      "patientId": "P003",
+      "firstName": "Mohamed",
+      "lastName": "Gharbi",
+      "birthDate": "1949-11-21",
+      "gender": "M",
+      "phone": "+21655345678",
+      "address": "8 Rue Ibn Khaldoun, Sousse",
+      "cnam": {
+        "insuredId": "10458725",
+        "regime": "CNSS",
+        "coverageRate": 50,
+        "validUntil": "2027-03-31",
+        "active": true
+      },
+      "department": "Cardiologie",
+      "pathology": "Hypertension",
+      "riskLevel": "HIGH",
+      "currentTreatment": [
+        { "drug": "Amlodipine", "dose": "10 mg", "frequency": "1 fois par jour" }
+      ]
+    },
+    {
+      "patientId": "P004",
+      "firstName": "Ines",
+      "lastName": "Mansouri",
+      "birthDate": "1990-05-30",
+      "gender": "F",
+      "phone": "+21622456789",
+      "address": "20 Rue de Carthage, Bizerte",
+      "cnam": {
+        "insuredId": "10458726",
+        "regime": "CNSS",
+        "coverageRate": 80,
+        "validUntil": "2027-09-30",
+        "active": true
+      },
+      "department": "Endocrinologie",
+      "pathology": "Diabète de type 1",
+      "riskLevel": "LOW",
+      "currentTreatment": [
+        { "drug": "Insuline rapide", "dose": "selon glycémie", "frequency": "avant les repas" }
+      ]
+    },
+    {
+      "patientId": "P005",
+      "firstName": "Karim",
+      "lastName": "Jlassi",
+      "birthDate": "1965-01-08",
+      "gender": "M",
+      "phone": "+21697567890",
+      "address": "3 Rue de la Liberté, Nabeul",
+      "cnam": {
+        "insuredId": "10458727",
+        "regime": "CNSS",
+        "coverageRate": 0,
+        "validUntil": "2025-12-31",
+        "active": false
+      },
+      "department": "Pneumologie",
+      "pathology": "BPCO",
+      "riskLevel": "HIGH",
+      "currentTreatment": [
+        { "drug": "Tiotropium", "dose": "18 µg", "frequency": "1 fois par jour" }
+      ]
+    }
+  ],
+  "doctors": [
+    { "doctorId": "D001", "name": "Dr. Amira Khelifi", "department": "Cardiologie" },
+    { "doctorId": "D002", "name": "Dr. Walid Hamdi", "department": "Pneumologie" },
+    { "doctorId": "D003", "name": "Dr. Rania Chaabane", "department": "Endocrinologie" }
+  ],
+  "medicalActs": [
+    { "code": "C", "label": "Consultation généraliste", "tariff": 30.0 },
+    { "code": "CS", "label": "Consultation spécialiste", "tariff": 45.0 },
+    { "code": "K", "label": "Acte chirurgical", "tariff": 120.0 },
+    { "code": "B", "label": "Analyse biologique", "tariff": 25.0 },
+    { "code": "ECG", "label": "Électrocardiogramme", "tariff": 40.0 }
+  ],
+  "criticalThresholds": {
+    "heartRateMax": 140,
+    "heartRateMin": 40,
+    "spo2Min": 90,
+    "temperatureMax": 39.5,
+    "fallDetected": true
+  }
+}
