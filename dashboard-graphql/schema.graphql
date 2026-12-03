@@ -1,0 +1,107 @@
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum Severity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+type Insurance {
+  regime: String!
+  coverageRate: Int!
+  active: Boolean!
+  validUntil: String!
+}
+
+type Treatment {
+  drug: String!
+  dose: String!
+  frequency: String!
+}
+
+type Vitals {
+  heartRate: Int!
+  spo2: Int!
+  temperature: Float!
+  fallDetected: Boolean!
+  timestamp: String!
+}
+
+type Alert {
+  id: ID!
+  patientId: ID!
+  type: String!
+  severity: Severity!
+  message: String!
+  createdAt: String!
+  acknowledged: Boolean!
+}
+
+type CareEvent {
+  id: ID!
+  date: String!
+  kind: String!
+  description: String!
+}
+
+type KindCount {
+  kind: String!
+  count: Int!
+}
+
+type CareSummary {
+  total: Int!
+  lastEventDate: String
+  byKind: [KindCount!]!
+}
+
+type Patient {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  fullName: String!
+  age: Int!
+  gender: String!
+  department: String!
+  pathology: String!
+  riskLevel: RiskLevel!
+  insurance: Insurance!
+  currentTreatment: [Treatment!]!
+  latestVitals: Vitals
+  vitalsHistory(limit: Int = 10): [Vitals!]!
+  recentAlerts(limit: Int = 5): [Alert!]!
+  careHistory(limit: Int = 10, kind: String): [CareEvent!]!
+  careSummary: CareSummary!
+}
+
+input VitalsInput {
+  patientId: ID!
+  heartRate: Int!
+  spo2: Int!
+  temperature: Float!
+  fallDetected: Boolean = false
+}
+
+input AlertInput {
+  id: ID
+  patientId: ID!
+  type: String!
+  severity: Severity!
+  message: String!
+}
+
+type Query {
+  patient(id: ID!): Patient!
+  patients(department: String, pathology: String, riskLevel: RiskLevel): [Patient!]!
+  alerts(severity: Severity, patientId: ID, limit: Int = 20): [Alert!]!
+}
+
+type Mutation {
+  recordVitals(input: VitalsInput!): Vitals!
+  recordAlert(input: AlertInput!): Alert!
+  acknowledgeAlert(id: ID!): Alert!
+}
