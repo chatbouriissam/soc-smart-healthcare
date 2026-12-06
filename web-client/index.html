@@ -18,9 +18,47 @@
 
   <main>
     <!-- Vue patient (étape 7.2) -->
+        <!-- Vue patient -->
     <section id="view-patient" hidden>
       <h2>Espace patient</h2>
-      <p class="muted">À venir : créneaux, rendez-vous, ordonnances, profil.</p>
+      <div class="card">
+        <label>Patient
+          <select id="p-patient">
+            <option>P001</option><option>P002</option><option>P003</option>
+            <option>P004</option><option>P005</option>
+          </select>
+        </label>
+      </div>
+      <p id="p-msg" class="muted"></p>
+
+      <h2>Mon profil</h2>
+      <div class="card">
+        <p id="p-identity" class="muted"></p>
+        <label>Téléphone <input id="p-phone" type="text"></label>
+        <label>Adresse <input id="p-address" type="text"></label>
+        <label>E-mail <input id="p-email" type="text"></label>
+        <button id="p-save-profile">Enregistrer les coordonnées</button>
+      </div>
+
+      <h2 id="p-booking-title">Prendre un rendez-vous</h2>
+      <div class="card">
+        <label>Médecin <select id="p-doctor"></select></label>
+        <label>Date <input id="p-date" type="date"></label>
+        <button id="p-load-slots">Voir les créneaux</button>
+        <div id="p-slots" class="slots"></div>
+        <p>Créneau choisi : <strong id="p-chosen">aucun</strong></p>
+        <label>Motif <input id="p-reason" type="text" maxlength="200" placeholder="Consultation de suivi"></label>
+        <div class="row">
+          <button id="p-book">Confirmer le rendez-vous</button>
+          <button id="p-cancel-edit" hidden>Annuler la modification</button>
+        </div>
+      </div>
+
+      <h2>Mes rendez-vous</h2>
+      <ul id="p-appointments" class="items"></ul>
+
+      <h2>Mes ordonnances</h2>
+      <ul id="p-prescriptions" class="items"></ul>
     </section>
 
     <!-- Vue médecin (étape 7.3) -->
@@ -59,7 +97,7 @@
     </section>
   </main>
 
-  <script src="js/api.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/api.js?v=2"></script>
+  <script src="js/app_client.js?v=3"></script>
 </body>
 </html>

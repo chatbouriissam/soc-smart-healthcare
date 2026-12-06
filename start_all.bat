@@ -12,3 +12,4 @@ timeout /t 3 /nobreak >nul
 start "Orchestrateur 8005" cmd /k "cd /d %ROOT%orchestrator && venv\Scripts\activate && python -m uvicorn server:app --port 8005"
 timeout /t 2 /nobreak >nul
 start "Gateway 9000" cmd /k "cd /d %ROOT%gateway && venv\Scripts\activate && python -m uvicorn server:app --port 9000"
+start "Web 3000" cmd /k "cd /d %ROOT%web-client && python -m http.server 3000 --bind 127.0.0.1"

@@ -44,3 +44,9 @@ button.danger { color: var(--ko); border-color: var(--ko); }
 .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; background: var(--border); }
 .badge.critical { background: var(--ko); color: #fff; }
 .badge.warning { background: #d29922; color: #fff; }
+.items { list-style: none; padding: 0; margin: 0; }
+.items li { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+.items li .row { margin-top: 8px; }
+.items li.cancelled { opacity: 0.55; }
+.items li.cancelled strong { text-decoration: line-through; }
+.slots { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
