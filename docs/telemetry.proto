@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package telemetry;
+
+// Constantes vitales envoyées par un capteur IoT
+message Vitals {
+  string patient_id = 1;
+  int32 heart_rate = 2;        // battements par minute
+  int32 spo2 = 3;              // saturation en oxygène (%)
+  double temperature = 4;      // degrés Celsius
+  bool fall_detected = 5;      // chute détectée
+  int64 timestamp = 6;         // epoch en millisecondes
+}
+
+enum Severity {
+  INFO = 0;
+  WARNING = 1;
+  CRITICAL = 2;
+}
+
+// Alerte générée quand un seuil critique est dépassé
+message Alert {
+  string alert_id = 1;
+  string patient_id = 2;
+  Severity severity = 3;
+  string type = 4;             // TACHYCARDIE, BRADYCARDIE, DETRESSE_RESPIRATOIRE, FIEVRE, CHUTE
+  string message = 5;
+  Vitals vitals = 6;           // constantes qui ont déclenché l'alerte
+  int64 created_at = 7;
+}
+
+message StreamSummary {
+  int32 received_count = 1;
+  int32 alert_count = 2;
+}
+
+message SubscribeRequest {
+  string patient_id = 1;       // vide = toutes les alertes
+}
+
+service TelemetryService {
+  // Le capteur envoie un flux continu de constantes (client streaming)
+  rpc StreamVitals(stream Vitals) returns (StreamSummary);
+
+  // L'orchestrateur s'abonne au flux d'alertes (server streaming)
+  rpc SubscribeAlerts(SubscribeRequest) returns (stream Alert);
+}

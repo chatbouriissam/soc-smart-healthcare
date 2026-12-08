@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions name="InsuranceService"
+    targetNamespace="__NS__"
+    xmlns:tns="__NS__"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="__NS__" elementFormDefault="qualified">
+
+      <xsd:complexType name="FeuilleDeSoins">
+        <xsd:sequence>
+          <xsd:element name="numeroFeuille" type="xsd:string"/>
+          <xsd:element name="patientId" type="xsd:string"/>
+          <xsd:element name="doctorId" type="xsd:string"/>
+          <xsd:element name="codeActe" type="xsd:string"/>
+          <xsd:element name="libelleActe" type="xsd:string"/>
+          <xsd:element name="montantActe" type="xsd:decimal"/>
+          <xsd:element name="tauxCouverture" type="xsd:int"/>
+          <xsd:element name="montantRembourse" type="xsd:decimal"/>
+          <xsd:element name="resteACharge" type="xsd:decimal"/>
+          <xsd:element name="dateEmission" type="xsd:string"/>
+          <xsd:element name="certification" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:element name="ServiceFault">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="code" type="xsd:string"/>
+            <xsd:element name="message" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="verifierDroitsCNAM">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="patientId" type="xsd:string"/>
+            <xsd:element name="codeActe" type="xsd:string" minOccurs="0"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="verifierDroitsCNAMResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="patientId" type="xsd:string"/>
+            <xsd:element name="droitsValides" type="xsd:boolean"/>
+            <xsd:element name="regime" type="xsd:string"/>
+            <xsd:element name="tauxCouverture" type="xsd:int"/>
+            <xsd:element name="dateValidite" type="xsd:string"/>
+            <xsd:element name="motif" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="emettreFeuilleDeSoins">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="patientId" type="xsd:string"/>
+            <xsd:element name="doctorId" type="xsd:string"/>
+            <xsd:element name="codeActe" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="emettreFeuilleDeSoinsResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="feuille" type="tns:FeuilleDeSoins"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="consulterHistorique">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="patientId" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="consulterHistoriqueResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="feuille" type="tns:FeuilleDeSoins"
+                         minOccurs="0" maxOccurs="unbounded"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="comparerGaranties">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="patientId" type="xsd:string"/>
+            <xsd:element name="numeroFeuille1" type="xsd:string"/>
+            <xsd:element name="numeroFeuille2" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="comparerGarantiesResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="numeroFeuille1" type="xsd:string"/>
+            <xsd:element name="numeroFeuille2" type="xsd:string"/>
+            <xsd:element name="tauxCouverture1" type="xsd:int"/>
+            <xsd:element name="tauxCouverture2" type="xsd:int"/>
+            <xsd:element name="montantRembourse1" type="xsd:decimal"/>
+            <xsd:element name="montantRembourse2" type="xsd:decimal"/>
+            <xsd:element name="ecartRemboursement" type="xsd:decimal"/>
+            <xsd:element name="memeTaux" type="xsd:boolean"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="verifierDroitsCNAMRequest">
+    <wsdl:part name="parameters" element="tns:verifierDroitsCNAM"/>
+  </wsdl:message>
+  <wsdl:message name="verifierDroitsCNAMResponse">
+    <wsdl:part name="parameters" element="tns:verifierDroitsCNAMResponse"/>
+  </wsdl:message>
+  <wsdl:message name="emettreFeuilleDeSoinsRequest">
+    <wsdl:part name="parameters" element="tns:emettreFeuilleDeSoins"/>
+  </wsdl:message>
+  <wsdl:message name="emettreFeuilleDeSoinsResponse">
+    <wsdl:part name="parameters" element="tns:emettreFeuilleDeSoinsResponse"/>
+  </wsdl:message>
+  <wsdl:message name="consulterHistoriqueRequest">
+    <wsdl:part name="parameters" element="tns:consulterHistorique"/>
+  </wsdl:message>
+  <wsdl:message name="consulterHistoriqueResponse">
+    <wsdl:part name="parameters" element="tns:consulterHistoriqueResponse"/>
+  </wsdl:message>
+  <wsdl:message name="comparerGarantiesRequest">
+    <wsdl:part name="parameters" element="tns:comparerGaranties"/>
+  </wsdl:message>
+  <wsdl:message name="comparerGarantiesResponse">
+    <wsdl:part name="parameters" element="tns:comparerGarantiesResponse"/>
+  </wsdl:message>
+  <wsdl:message name="ServiceFaultMessage">
+    <wsdl:part name="fault" element="tns:ServiceFault"/>
+  </wsdl:message>
+
+  <wsdl:portType name="InsurancePortType">
+    <wsdl:operation name="verifierDroitsCNAM">
+      <wsdl:input message="tns:verifierDroitsCNAMRequest"/>
+      <wsdl:output message="tns:verifierDroitsCNAMResponse"/>
+      <wsdl:fault name="ServiceFault" message="tns:ServiceFaultMessage"/>
+    </wsdl:operation>
+    <wsdl:operation name="emettreFeuilleDeSoins">
+      <wsdl:input message="tns:emettreFeuilleDeSoinsRequest"/>
+      <wsdl:output message="tns:emettreFeuilleDeSoinsResponse"/>
+      <wsdl:fault name="ServiceFault" message="tns:ServiceFaultMessage"/>
+    </wsdl:operation>
+    <wsdl:operation name="consulterHistorique">
+      <wsdl:input message="tns:consulterHistoriqueRequest"/>
+      <wsdl:output message="tns:consulterHistoriqueResponse"/>
+      <wsdl:fault name="ServiceFault" message="tns:ServiceFaultMessage"/>
+    </wsdl:operation>
+    <wsdl:operation name="comparerGaranties">
+      <wsdl:input message="tns:comparerGarantiesRequest"/>
+      <wsdl:output message="tns:comparerGarantiesResponse"/>
+      <wsdl:fault name="ServiceFault" message="tns:ServiceFaultMessage"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="InsuranceBinding" type="tns:InsurancePortType">
+    <soap:binding style="document"
+                  transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="verifierDroitsCNAM">
+      <soap:operation soapAction="verifierDroitsCNAM"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="ServiceFault"><soap:fault name="ServiceFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="emettreFeuilleDeSoins">
+      <soap:operation soapAction="emettreFeuilleDeSoins"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="ServiceFault"><soap:fault name="ServiceFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="consulterHistorique">
+      <soap:operation soapAction="consulterHistorique"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="ServiceFault"><soap:fault name="ServiceFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="comparerGaranties">
+      <soap:operation soapAction="comparerGaranties"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="ServiceFault"><soap:fault name="ServiceFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="InsuranceService">
+    <wsdl:port name="InsurancePort" binding="tns:InsuranceBinding">
+      <soap:address location="__LOCATION__"/>
+    </wsdl:port>
+  </wsdl:service>
+
+</wsdl:definitions>
