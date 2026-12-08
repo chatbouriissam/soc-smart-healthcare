@@ -1,12 +1,12 @@
 import random
 import time
-
+import os
 import grpc
 
 import telemetry_pb2 as pb
 import telemetry_pb2_grpc as pb_grpc
 
-SERVER = "localhost:50051"
+SERVER = os.getenv("GRPC_ADDR", "localhost:50051")
 DELAY_SECONDS = 0.5
 
 

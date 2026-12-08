@@ -25,6 +25,7 @@ SOAP_WSDL = os.getenv("SOAP_WSDL", "http://127.0.0.1:8001/soap?wsdl")
 REST_URL = os.getenv("REST_URL", "http://127.0.0.1:8002")
 GRAPHQL_URL = os.getenv("GRAPHQL_URL", "http://127.0.0.1:8003")
 ORCH_URL = os.getenv("ORCH_URL", "http://127.0.0.1:8005")
+SOAP_HEALTH_URL = os.getenv("SOAP_HEALTH_URL", "http://127.0.0.1:8001/health")
 
 app = FastAPI(
     title="API Gateway - Plateforme Smart Healthcare",
@@ -252,7 +253,7 @@ def check_grpc() -> dict:
 def platform_health():
     probes = {
         "telemetry-grpc": check_grpc,
-        "insurance-soap": lambda: check_http("http://127.0.0.1:8001/health"),
+        "insurance-soap": lambda: check_http(SOAP_HEALTH_URL),
         "portal-rest": lambda: check_http(f"{REST_URL}/health"),
         "dashboard-graphql": lambda: check_http(
             f"{GRAPHQL_URL}/", "POST", {"query": "{ __typename }"}),

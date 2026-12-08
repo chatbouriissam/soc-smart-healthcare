@@ -1,0 +1,138 @@
+# Plateforme Smart Healthcare : 7 conteneurs + un simulateur IoT à la demande.
+#
+# Lancer la plateforme :
+#   docker compose up --build -d
+# Lancer le simulateur IoT (envoie des constantes, dont des valeurs critiques) :
+#   docker compose --profile simulation run --rm iot-simulator
+# Arrêter :
+#   docker compose down
+#
+# Seuls la Gateway (9000) et le client web (3000) sont exposés à la machine hôte :
+# les 5 autres services ne sont joignables que sur le réseau interne, via la Gateway.
+# Le secret JWT se fixe dans un fichier .env à côté de ce fichier : JWT_SECRET=...
+
+name: smart-healthcare
+
+services:
+  telemetry-grpc:
+    build: ./telemetry-grpc
+    container_name: telemetry-grpc
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import grpc; grpc.channel_ready_future(grpc.insecure_channel('127.0.0.1:50051')).result(timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  insurance-soap:
+    build: ./insurance-soap
+    container_name: insurance-soap
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  portal-rest:
+    build: ./portal-rest
+    container_name: portal-rest
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8002/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  dashboard-graphql:
+    build: ./dashboard-graphql
+    container_name: dashboard-graphql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8003/', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({query: '{ __typename }'})}).then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  orchestrator:
+    build: ./orchestrator
+    container_name: orchestrator
+    restart: unless-stopped
+    environment:
+      GRPC_ADDR: telemetry-grpc:50051
+      SOAP_WSDL: http://insurance-soap:8001/soap?wsdl
+      REST_URL: http://portal-rest:8002
+      GRAPHQL_URL: http://dashboard-graphql:8003/
+    depends_on:
+      telemetry-grpc:
+        condition: service_healthy
+      insurance-soap:
+        condition: service_healthy
+      portal-rest:
+        condition: service_healthy
+      dashboard-graphql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8005/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  gateway:
+    build: ./gateway
+    container_name: gateway
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+    environment:
+      GRPC_ADDR: telemetry-grpc:50051
+      SOAP_WSDL: http://insurance-soap:8001/soap?wsdl
+      SOAP_HEALTH_URL: http://insurance-soap:8001/health
+      REST_URL: http://portal-rest:8002
+      GRAPHQL_URL: http://dashboard-graphql:8003
+      ORCH_URL: http://orchestrator:8005
+      JWT_SECRET: ${JWT_SECRET:-smart-healthcare-secret-a-changer-en-production}
+    depends_on:
+      telemetry-grpc:
+        condition: service_healthy
+      insurance-soap:
+        condition: service_healthy
+      portal-rest:
+        condition: service_healthy
+      dashboard-graphql:
+        condition: service_healthy
+      orchestrator:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:9000/openapi.json', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  web-client:
+    build: ./web-client
+    container_name: web-client
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+  # Simulateur de capteur IoT : lancé à la demande (profil "simulation").
+  iot-simulator:
+    build: ./iot-simulator
+    container_name: iot-simulator
+    profiles: ["simulation"]
+    restart: "no"
+    environment:
+      GRPC_ADDR: telemetry-grpc:50051
+    depends_on:
+      telemetry-grpc:
+        condition: service_healthy
