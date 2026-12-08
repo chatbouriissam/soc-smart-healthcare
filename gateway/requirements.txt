@@ -19,6 +19,7 @@ platformdirs==4.14.9
 protobuf==7.36.2
 pydantic==2.14.4
 pydantic_core==2.50.5
+PyJWT==2.15.1
 requests==2.34.2
 requests-file==3.0.1
 requests-toolbelt==1.0.0

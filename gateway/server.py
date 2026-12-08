@@ -3,11 +3,12 @@ import os
 import queue
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 
 import grpc
 import httpx
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -17,6 +18,7 @@ from zeep.helpers import serialize_object
 
 import telemetry_pb2 as pb
 import telemetry_pb2_grpc as pb_grpc
+from auth import authorize, router as auth_router
 
 GRPC_ADDR = os.getenv("GRPC_ADDR", "127.0.0.1:50051")
 SOAP_WSDL = os.getenv("SOAP_WSDL", "http://127.0.0.1:8001/soap?wsdl")
@@ -27,11 +29,14 @@ ORCH_URL = os.getenv("ORCH_URL", "http://127.0.0.1:8005")
 app = FastAPI(
     title="API Gateway - Plateforme Smart Healthcare",
     description="Point d'entrée unique du client web : routage vers les "
-                "microservices et traduction SOAP/gRPC vers JSON.",
-    version="1.0.0",
+                "microservices, traduction SOAP/gRPC vers JSON, "
+                "authentification JWT et contrôle d'accès par rôle.",
+    version="1.1.0",
+    dependencies=[Depends(authorize)],
 )
 app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:3000", "http://localhost:3000"],
                    allow_methods=["*"], allow_headers=["*"])
+app.include_router(auth_router)
 
 
 # ====================== Proxy HTTP (REST, GraphQL, orchestrateur) ======================
@@ -245,13 +250,16 @@ def check_grpc() -> dict:
 
 @app.get("/api/health", tags=["Technique"])
 def platform_health():
-    services = {
-        "telemetry-grpc": check_grpc(),
-        "insurance-soap": check_http("http://127.0.0.1:8001/health"),
-        "portal-rest": check_http(f"{REST_URL}/health"),
-        "dashboard-graphql": check_http(f"{GRAPHQL_URL}/", "POST",
-                                        {"query": "{ __typename }"}),
-        "orchestrator": check_http(f"{ORCH_URL}/health"),
+    probes = {
+        "telemetry-grpc": check_grpc,
+        "insurance-soap": lambda: check_http("http://127.0.0.1:8001/health"),
+        "portal-rest": lambda: check_http(f"{REST_URL}/health"),
+        "dashboard-graphql": lambda: check_http(
+            f"{GRAPHQL_URL}/", "POST", {"query": "{ __typename }"}),
+        "orchestrator": lambda: check_http(f"{ORCH_URL}/health"),
     }
+    with ThreadPoolExecutor(max_workers=len(probes)) as pool:
+        futures = {name: pool.submit(probe) for name, probe in probes.items()}
+        services = {name: f.result() for name, f in futures.items()}
     all_up = all(s["status"] == "UP" for s in services.values())
     return {"status": "UP" if all_up else "DEGRADED", "services": services}

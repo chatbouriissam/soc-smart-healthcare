@@ -1,4 +1,5 @@
 const views = {
+  login: document.getElementById("view-login"),
   patient: document.getElementById("view-patient"),
   doctor: document.getElementById("view-doctor"),
   admin: document.getElementById("view-admin"),
@@ -10,19 +11,18 @@ function $(id) { return document.getElementById(id); }
 
 // ---------- Rôles ----------
 function showRole(role) {
-  Object.entries(views).forEach(([name, el]) => { el.hidden = name !== role; });
-  document.querySelectorAll("#roles button").forEach((b) => {
-    b.classList.toggle("active", b.dataset.role === role);
+  Object.entries(views).forEach(([name, el]) => {
+    if (el) el.hidden = name !== role;
   });
-  sessionStorage.setItem("role", role);
 
   if (role === "admin") startAdmin(); else stopAdmin();
+  if (role === "doctor") {
+    if (typeof startDoctor === "function") startDoctor();
+  } else {
+    if (typeof stopDoctor === "function") stopDoctor();
+  }
   if (role === "patient") startPatient();
 }
-
-document.querySelectorAll("#roles button").forEach((b) => {
-  b.addEventListener("click", () => showRole(b.dataset.role));
-});
 
 // ---------- Vue administrateur ----------
 async function refreshHealth() {
@@ -103,6 +103,8 @@ function stopAdmin() {
   clearInterval(healthTimer);
   healthTimer = null;
   if (eventSource) { eventSource.close(); eventSource = null; }
+  const status = $("sse-status");
+  if (status) { status.textContent = "déconnecté"; status.className = ""; }
 }
 
 async function sendVitals(vitals) {
@@ -122,6 +124,7 @@ $("btn-send").addEventListener("click", () => {
     heartRate: Number($("v-hr").value),
     spo2: Number($("v-spo2").value),
     temperature: Number($("v-temp").value),
+    fallDetected: $("v-fall").checked,
   });
 });
 
@@ -131,6 +134,7 @@ $("btn-critical").addEventListener("click", () => {
     heartRate: 155,
     spo2: 85,
     temperature: 36.8,
+    fallDetected: $("v-fall").checked,
   });
 });
 
@@ -172,6 +176,15 @@ function itemLi(title, detail, buttons, cls) {
 }
 
 async function startPatient() {
+  const user = Api.getUser();
+  if (user && user.patientId) {
+    $("p-patient").value = user.patientId;
+    $("p-patient").disabled = true;
+  } else {
+    $("p-patient").disabled = false;
+  }
+  resetBooking();
+  $("p-slots").innerHTML = "";
   if (!P.ready) {
     try {
       const doctors = await Api.doctors();
@@ -380,6 +393,3 @@ $("p-cancel-edit").addEventListener("click", () => {
   $("p-slots").innerHTML = "";
   pMsg("", false);
 });
-
-// ---------- Démarrage ----------
-showRole(sessionStorage.getItem("role") || "admin");

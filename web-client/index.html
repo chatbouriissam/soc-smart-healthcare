@@ -4,19 +4,35 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Smart Healthcare</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
   <header>
     <h1>Smart Healthcare</h1>
-    <nav id="roles">
-      <button data-role="patient">Patient</button>
-      <button data-role="doctor">Médecin</button>
-      <button data-role="admin">Administrateur</button>
-    </nav>
+    <div id="userbar" class="userbar" hidden>
+      <span id="user-info" class="muted"></span>
+      <button id="btn-logout">Déconnexion</button>
+    </div>
   </header>
 
   <main>
+    <!-- Écran de connexion (étape 6.3) -->
+    <section id="view-login">
+      <h2>Connexion</h2>
+      <div class="card login">
+        <label>Identifiant <input id="login-user" type="text" autocomplete="username" placeholder="p001, medecin ou admin"></label>
+        <label>Mot de passe <input id="login-pass" type="password" autocomplete="current-password"></label>
+        <button id="btn-login" class="primary">Se connecter</button>
+        <p id="login-msg" class="muted"></p>
+        <p class="muted">
+          Comptes de démonstration :<br>
+          Patient : <code>p001</code>..<code>p005</code> / <code>patient123</code><br>
+          Médecin : <code>medecin</code> / <code>medecin123</code><br>
+          Admin : <code>admin</code> / <code>admin123</code>
+        </p>
+      </div>
+    </section>
+
     <!-- Vue patient (étape 7.2) -->
         <!-- Vue patient -->
     <section id="view-patient" hidden>
@@ -61,10 +77,45 @@
       <ul id="p-prescriptions" class="items"></ul>
     </section>
 
-    <!-- Vue médecin (étape 7.3) -->
+    <!-- Vue médecin -->
     <section id="view-doctor" hidden>
       <h2>Espace médecin</h2>
-      <p class="muted">À venir : fiche patient, filtres, alertes, interventions.</p>
+      <p id="d-msg" class="muted"></p>
+
+      <h2>Patients</h2>
+      <div class="card">
+        <div class="filters">
+          <label>Service <select id="d-dept"><option value="">Tous</option></select></label>
+          <label>Pathologie <select id="d-path"><option value="">Toutes</option></select></label>
+          <label>Niveau de risque
+            <select id="d-risk">
+              <option value="">Tous</option>
+              <option value="LOW">LOW</option>
+              <option value="MEDIUM">MEDIUM</option>
+              <option value="HIGH">HIGH</option>
+            </select>
+          </label>
+        </div>
+        <button id="d-reset">Réinitialiser les filtres</button>
+      </div>
+      <ul id="d-patients" class="items"></ul>
+
+      <h2>Fiche patient</h2>
+      <div id="d-file" class="card muted">Choisis un patient dans la liste.</div>
+
+      <h2>Assurance CNAM (SOAP)</h2>
+      <div id="d-insurance" class="card muted">Choisis un patient pour consulter ou émettre des feuilles de soins CNAM.</div>
+
+      <h2>Alertes en temps réel</h2>
+      <p>Flux : <strong id="d-sse">déconnecté</strong></p>
+      <ul id="d-alerts" class="alerts"></ul>
+
+      <h2>Interventions d'urgence</h2>
+      <button id="d-refresh-int">Actualiser</button>
+      <ul id="d-interventions" class="items"></ul>
+
+      <h2>Ambulances dépêchées</h2>
+      <ul id="d-ambulances" class="items"></ul>
     </section>
 
     <!-- Vue administrateur -->
@@ -84,6 +135,7 @@
         <label>Fréquence cardiaque <input id="v-hr" type="number" value="80"></label>
         <label>SpO2 (%) <input id="v-spo2" type="number" value="98"></label>
         <label>Température (°C) <input id="v-temp" type="number" step="0.1" value="36.8"></label>
+        <label class="inline-check"><input id="v-fall" type="checkbox"> Chute détectée</label>
         <div class="row">
           <button id="btn-send">Envoyer</button>
           <button id="btn-critical" class="danger">Constantes critiques</button>
@@ -97,7 +149,9 @@
     </section>
   </main>
 
-  <script src="js/api.js?v=2"></script>
-  <script src="js/app_client.js?v=3"></script>
+  <script src="js/api.js?v=3"></script>
+  <script src="js/app_client.js?v=4"></script>
+  <script src="js/doctor.js?v=2"></script>
+  <script src="js/auth.js?v=2"></script>
 </body>
 </html>
